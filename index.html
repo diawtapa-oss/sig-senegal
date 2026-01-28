@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/L.Control.Locate.min.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/MarkerCluster.css">
+        <link rel="stylesheet" href="css/MarkerCluster.Default.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+        <link rel="stylesheet" href="css/modern-style.css">
+        <title>Cartographie Web des Limites Administratives du Sénégal</title>
+    </head>
+    <body>
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-container">
+                <div class="navbar-brand">
+                    <h1><i class="fas fa-map"></i> Cartographie SIG Sénégal</h1>
+                </div>
+                <ul class="navbar-menu">
+                    <li><a href="#" onclick="showModal('home')" title="Accueil"><i class="fas fa-home"></i> Accueil</a></li>
+                    <li><a href="#" onclick="showModal('about')" title="À propos"><i class="fas fa-info-circle"></i> À propos</a></li>
+                    <li><a href="#" onclick="showModal('catalog')" title="Catalogue"><i class="fas fa-database"></i> Catalogue</a></li>
+                    <li class="dropdown">
+                        <a href="#" onclick="openQueryPanel(event)"><i class="fas fa-search"></i> Requêtes</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#" onclick="switchQueryTab('spatial'); event.preventDefault();"><i class="fas fa-mouse"></i> Requête Spatiale</a></li>
+                            <li><a href="#" onclick="switchQueryTab('attribute'); event.preventDefault();"><i class="fas fa-list"></i> Requête Attributaire</a></li>
+                        </ul>
+                    </li>
+                    <li class="dropdown">
+                        <a href="#"><i class="fas fa-download"></i> Télécharger</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#" onclick="downloadData('geojson')"><i class="fas fa-file"></i> GeoJSON</a></li>
+                            <li><a href="#" onclick="downloadData('csv')"><i class="fas fa-file-csv"></i> CSV</a></li>
+                            <li><a href="#" onclick="downloadData('shapefile')"><i class="fas fa-archive"></i> Shapefile</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#" onclick="printMap()" title="Imprimer"><i class="fas fa-print"></i> Imprimer</a></li>
+                    <li><a href="#" onclick="showModal('help')" title="Aide"><i class="fas fa-question-circle"></i> Aide</a></li>
+                </ul>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="navbar-search">
+                <input type="text" id="quick-search" class="search-input" placeholder="Recherche rapide...">
+                <button class="search-btn" onclick="performQuickSearch()"><i class="fas fa-search"></i></button>
+            </div>
+        </nav>
+
+        <!-- Main Container -->
+        <div class="app-container">
+            <!-- Left Panel - Layers Control -->
+            <div class="left-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-layer-group"></i> Couches</h3>
+                    <button class="panel-toggle" onclick="toggleLeftPanel()">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+                <div class="panel-content" id="layers-panel">
+                    <!-- Layers will be added here -->
+                </div>
+            </div>
+
+            <!-- Center - Map -->
+            <div class="map-container">
+                <div id="map"></div>
+
+                <!-- Mini Map -->
+                <div class="minimap-container">
+                    <div id="minimap"></div>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="map-toolbar">
+                    <button class="toolbar-btn" onclick="zoomIn()" title="Zoom avant"><i class="fas fa-search-plus"></i></button>
+                    <button class="toolbar-btn" onclick="zoomOut()" title="Zoom arrière"><i class="fas fa-search-minus"></i></button>
+                    <button class="toolbar-btn" onclick="zoomToInitial()" title="Retour à la vue initiale"><i class="fas fa-home"></i></button>
+                    <div class="toolbar-separator"></div>
+                    <button class="toolbar-btn" onclick="toggleMeasure()" title="Outil de mesure"><i class="fas fa-ruler"></i></button>
+                </div>
+                
+                <!-- Coordinates Display -->
+                <div class="coordinates-panel">
+                    <div class="coord-item">
+                        <span class="coord-label">Lat:</span>
+                        <span class="coord-value" id="lat">0.000000</span>
+                    </div>
+                    <div class="coord-item">
+                        <span class="coord-label">Lon:</span>
+                        <span class="coord-value" id="lon">0.000000</span>
+                    </div>
+                    <div class="coord-item">
+                        <span class="coord-label">Zoom:</span>
+                        <span class="coord-value" id="zoom">1</span>
+                    </div>
+                </div>
+
+                <!-- Scale Bar -->
+                <div class="scale-bar">
+                    <div class="scale-container">
+                        <div id="scale-graphic"></div>
+                        <div class="scale-label" id="scale-label">0 km</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Basemaps and Legend -->
+            <div class="right-panel">
+                <!-- Basemaps Tab -->
+                <div class="panel-tabs">
+                    <button class="tab-button active" onclick="switchTab('basemaps')">
+                        <i class="fas fa-map"></i> Fonds
+                    </button>
+                    <button class="tab-button" onclick="switchTab('legend')">
+                        <i class="fas fa-book"></i> Légende
+                    </button>
+                </div>
+
+                <div class="panel-header">
+                    <h3 id="panel-title"><i class="fas fa-map"></i> Fonds de Carte</h3>
+                    <button class="panel-toggle" onclick="toggleRightPanel()">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="panel-content">
+                    <div id="basemaps-section" class="tab-section active">
+                        <div id="basemaps-list">
+                            <!-- Basemaps will be added here -->
+                        </div>
+                    </div>
+                    <div id="legend-section" class="tab-section">
+                        <div id="legend-content">
+                            <!-- Legend will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Query Panel Modal -->
+        <div id="query-panel" class="modal">
+            <div class="modal-content" style="width: 500px; max-height: 600px;">
+                <span class="close" onclick="closeQueryPanel()">&times;</span>
+                <h2><i class="fas fa-search"></i> Requête</h2>
+                
+                <div class="query-tabs">
+                    <button class="query-tab-btn active" onclick="switchQueryTab('spatial')">
+                        <i class="fas fa-mouse"></i> Requête Spatiale
+                    </button>
+                    <button class="query-tab-btn" onclick="switchQueryTab('attribute')">
+                        <i class="fas fa-list"></i> Requête Attributaire
+                    </button>
+                </div>
+
+                <!-- Spatial Query Tab -->
+                <div id="spatial-tab" class="query-tab active">
+                    <h3>Requête Spatiale</h3>
+                    <p style="color: #666; font-size: 12px;">Cliquez sur la carte pour afficher les informations des éléments.</p>
+                    
+                    <div class="query-options">
+                        <label>
+                            <input type="radio" name="spatialMode" value="click" checked onchange="setSpatialMode('click')">
+                            Cliquer sur un élément
+                        </label>
+                        <label>
+                            <input type="radio" name="spatialMode" value="box" onchange="setSpatialMode('box')">
+                            Sélection par boîte
+                        </label>
+                        <label>
+                            <input type="radio" name="spatialMode" value="radius" onchange="setSpatialMode('radius')">
+                            Sélection par rayon
+                        </label>
+                    </div>
+                    
+                    <button class="btn-query" onclick="toggleSpatialQuery()">
+                        <i class="fas fa-play"></i> Activer Requête Spatiale
+                    </button>
+                    
+                    <div id="spatial-results" style="margin-top: 15px; max-height: 250px; overflow-y: auto; display: none;">
+                        <h4>Résultats</h4>
+                        <div id="results-list"></div>
+                    </div>
+                </div>
+
+                <!-- Attribute Query Tab -->
+                <div id="attribute-tab" class="query-tab">
+                    <h3>Requête Attributaire</h3>
+                    <p style="color: #666; font-size: 12px;">Recherchez par propriétés des éléments.</p>
+                    
+                    <div class="query-form">
+                        <div class="form-group">
+                            <label for="layer-select">Couche:</label>
+                            <select id="layer-select" class="form-control">
+                                <option value="">-- Sélectionner une couche --</option>
+                                <option value="Region_1">Régions</option>
+                                <option value="Departement_2">Départements</option>
+                                <option value="Arrondissement_3">Arrondissements</option>
+                                <option value="Routes_4">Routes</option>
+                                <option value="localites_5">Localités</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="attribute-select">Attribut:</label>
+                            <select id="attribute-select" class="form-control">
+                                <option value="">-- Sélectionner un attribut --</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="operator-select">Opérateur:</label>
+                            <select id="operator-select" class="form-control">
+                                <option value="=">=</option>
+                                <option value="!=">&ne;</option>
+                                <option value="contains">Contient</option>
+                                <option value="starts">Commence par</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="value-input">Valeur:</label>
+                            <input type="text" id="value-input" class="form-control" placeholder="Entrez la valeur">
+                        </div>
+                        
+                        <button class="btn-query" onclick="executeAttributeQuery()">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                    </div>
+                    
+                    <div id="attribute-results" style="margin-top: 15px; max-height: 250px; overflow-y: auto; display: none;">
+                        <h4>Résultats</h4>
+                        <div id="attribute-results-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <!-- Home Modal -->
+        <div id="home-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('home')">&times;</span>
+                <h2>Bienvenue</h2>
+                <p>Bienvenue dans la cartographie web des limites administratives du Sénégal.</p>
+                <p>Cette application vous permet de visualiser et d'explorer les divisions administratives du Sénégal.</p>
+                <p><strong>Fonctionnalités:</strong></p>
+                <ul>
+                    <li>Visualisation des régions, départements et arrondissements</li>
+                    <li>Affichage des routes et localités</li>
+                    <li>Outils de mesure et de localisation</li>
+                    <li>Requêtes spatiales et attributaires</li>
+                    <li>Téléchargement des données</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- About Modal -->
+        <div id="about-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('about')">&times;</span>
+                <h2>À propos</h2>
+                <p>Cette application cartographique a été créée à partir de QGIS2WEB et a été modernisée pour offrir une interface intuitive et professionnelle.</p>
+                <p><strong>Données sources:</strong></p>
+                <ul>
+                    <li>Régions: Limites administratives des régions du Sénégal</li>
+                    <li>Départements: Limites administratives des départements</li>
+                    <li>Arrondissements: Limites administratives des arrondissements</li>
+                    <li>Routes: Réseau routier du Sénégal</li>
+                    <li>Localités: Points de localités du Sénégal</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Catalog Modal -->
+        <div id="catalog-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('catalog')">&times;</span>
+                <h2><i class="fas fa-database"></i> Catalogue des Données</h2>
+                <div class="catalog-list">
+                    <div class="catalog-item">
+                        <h3>Régions</h3>
+                        <p>Limites administratives des 14 régions du Sénégal</p>
+                        <p class="catalog-meta">• Géométrie: Polygones • Type: Couche vectorielle</p>
+                        <button class="btn-catalog" onclick="downloadData('regions_geojson')">Télécharger</button>
+                    </div>
+                    <div class="catalog-item">
+                        <h3>Départements</h3>
+                        <p>Limites administratives des départements du Sénégal</p>
+                        <p class="catalog-meta">• Géométrie: Polygones • Type: Couche vectorielle</p>
+                        <button class="btn-catalog" onclick="downloadData('departements_geojson')">Télécharger</button>
+                    </div>
+                    <div class="catalog-item">
+                        <h3>Arrondissements</h3>
+                        <p>Limites administratives des arrondissements</p>
+                        <p class="catalog-meta">• Géométrie: Polygones • Type: Couche vectorielle</p>
+                        <button class="btn-catalog" onclick="downloadData('arrondissements_geojson')">Télécharger</button>
+                    </div>
+                    <div class="catalog-item">
+                        <h3>Routes</h3>
+                        <p>Réseau routier du Sénégal</p>
+                        <p class="catalog-meta">• Géométrie: Lignes • Type: Couche vectorielle</p>
+                        <button class="btn-catalog" onclick="downloadData('routes_geojson')">Télécharger</button>
+                    </div>
+                    <div class="catalog-item">
+                        <h3>Localités</h3>
+                        <p>Points de localités du Sénégal</p>
+                        <p class="catalog-meta">• Géométrie: Points • Type: Couche vectorielle</p>
+                        <button class="btn-catalog" onclick="downloadData('localites_geojson')">Télécharger</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Modal -->
+        <div id="help-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('help')">&times;</span>
+                <h2>Aide</h2>
+                <h3>Navigation</h3>
+                <p>Utilisez la souris pour naviguer sur la carte. Vous pouvez zoomer avec la molette de la souris ou les boutons de zoom.</p>
+                <h3>Requête Spatiale</h3>
+                <p>Cliquez sur un élément de la carte pour afficher ses informations.</p>
+                <h3>Mesure</h3>
+                <p>Utilisez l'outil de mesure pour calculer les distances et les surfaces.</p>
+                <h3>Localisation</h3>
+                <p>Utilisez l'outil de localisation pour vous repérer sur la carte.</p>
+            </div>
+        </div>
+        <!-- Scripts -->
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/leaflet-minimap.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/L.Control.Locate.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="js/leaflet.markercluster.js"></script>
+        
+        <!-- Load all GeoJSON data -->
+        <script src="js/data.js"></script>
+        <!-- Load individual GeoJSON files generated from shapefiles -->
+        <script src="data/Region_1.js"></script>
+        <script src="data/Departement_2.js"></script>
+        <script src="data/Arrondissement_3.js"></script>
+        <script src="data/Routes_4.js"></script>
+        <script src="data/localites_5.js"></script>
+        
+        <script>
+            // Debug: Check if data loaded
+            window.addEventListener('load', function() {
+                console.log('Page fully loaded');
+                console.log('Region_1:', typeof window.Region_1 !== 'undefined' ? 'OK' : 'MISSING');
+                console.log('Departement_2:', typeof window.Departement_2 !== 'undefined' ? 'OK' : 'MISSING');
+                console.log('Arrondissement_3:', typeof window.Arrondissement_3 !== 'undefined' ? 'OK' : 'MISSING');
+                console.log('Routes_4:', typeof window.Routes_4 !== 'undefined' ? 'OK' : 'MISSING');
+                console.log('localites_5:', typeof window.localites_5 !== 'undefined' ? 'OK' : 'MISSING');
+            });
+        </script>
+
+        <script src="js/app.js"></script>
+    </body>
+</html>

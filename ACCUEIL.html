@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carte Sénégal - Bienvenue</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .status-box {
+            background: #f0f4f8;
+            border-left: 4px solid #27ae60;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        
+        .status-box h3 {
+            color: #27ae60;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-box p {
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .card {
+            background: #f9f9f9;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .card:hover {
+            border-color: #2a5298;
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        .card h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .card p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #ecf0f1;
+            color: #1e3c72;
+            border: 2px solid #1e3c72;
+        }
+        
+        .btn-secondary:hover {
+            background: #1e3c72;
+            color: white;
+        }
+        
+        .checklist {
+            background: #f0f4f8;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .checklist h4 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+        
+        .checklist ul {
+            list-style: none;
+        }
+        
+        .checklist li {
+            padding: 8px 0;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checklist li:before {
+            content: "✓";
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .footer {
+            background: #f9f9f9;
+            padding: 30px 40px;
+            text-align: center;
+            border-top: 1px solid #ecf0f1;
+            color: #666;
+        }
+        
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .file-item {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .file-item:hover {
+            border-color: #2a5298;
+            background: #f0f4f8;
+        }
+        
+        .file-item a {
+            color: #1e3c72;
+            text-decoration: none;
+            font-weight: 600;
+            display: block;
+            margin-top: 10px;
+        }
+        
+        .icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .header {
+                padding: 25px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗺️ Carte Sénégal</h1>
+            <p>Système d'Information Géographique Moderne et Professionnel</p>
+        </div>
+        
+        <div class="content">
+            <!-- Status Box -->
+            <div class="status-box">
+                <h3>✅ Système Opérationnel</h3>
+                <p>Tous les fichiers sont en place et l'application est prête à l'emploi. Cliquez ci-dessous pour accéder à la carte.</p>
+            </div>
+            
+            <!-- Main Actions -->
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="index.html" class="btn btn-primary" style="font-size: 1.1em; padding: 15px 40px;">
+                    🚀 LANCER L'APPLICATION
+                </a>
+            </div>
+            
+            <!-- Quick Cards -->
+            <div class="grid">
+                <div class="card">
+                    <div class="icon">🗺️</div>
+                    <h3>Application</h3>
+                    <p>Accédez à la carte interactive de Sénégal avec tous les outils de cartographie.</p>
+                    <a href="index.html" class="btn btn-primary">Ouvrir</a>
+                </div>
+                
+                <div class="card">
+                    <div class="icon">📚</div>
+                    <h3>Documentation</h3>
+                    <p>Tous les guides et ressources pour comprendre et utiliser l'application.</p>
+                    <a href="INDEX.md" class="btn btn-secondary">Voir</a>
+                </div>
+                
+                <div class="card">
+                    <div class="icon">🔍</div>
+                    <h3>Vérification Rapide</h3>
+                    <p>Checklist pour vérifier que tout fonctionne correctement.</p>
+                    <a href="VERIFICATION_RAPIDE.md" class="btn btn-secondary">Consulter</a>
+                </div>
+            </div>
+            
+            <!-- Info Boxes -->
+            <div style="margin: 40px 0;">
+                <h2 style="color: #1e3c72; margin-bottom: 20px;">📖 Documentation Disponible</h2>
+                
+                <div class="files-grid">
+                    <div class="file-item">
+                        <div class="icon">👤</div>
+                        <strong>Utilisateurs</strong>
+                        <a href="GUIDE_UTILISATEUR.md">Guide Utilisateur</a>
+                        <span class="badge">Pour vous</span>
+                    </div>
+                    
+                    <div class="file-item">
+                        <div class="icon">👨‍💻</div>
+                        <strong>Développeurs</strong>
+                        <a href="CONFIGURATION_TECHNIQUE.md">Config Technique</a>
+                        <span class="badge">Pour devs</span>
+                    </div>
+                    
+                    <div class="file-item">
+                        <div class="icon">🚀</div>
+                        <strong>Admin</strong>
+                        <a href="CHECKLIST_DEPLOIEMENT.md">Checklist Déploiement</a>
+                        <span class="badge">Pour admins</span>
+                    </div>
+                    
+                    <div class="file-item">
+                        <div class="icon">📊</div>
+                        <strong>Overview</strong>
+                        <a href="README.md">README</a>
+                        <span class="badge">Vue d'ensemble</span>
+                    </div>
+                    
+                    <div class="file-item">
+                        <div class="icon">🔄</div>
+                        <strong>Changements</strong>
+                        <a href="CHANGEMENTS.md">Résumé Transformation</a>
+                        <span class="badge">What's new</span>
+                    </div>
+                    
+                    <div class="file-item">
+                        <div class="icon">✨</div>
+                        <strong>Synthèse</strong>
+                        <a href="SYNTHESE_FINALE.md">Synthèse Finale</a>
+                        <span class="badge">Complet</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Start -->
+            <div class="checklist">
+                <h4>🚀 Démarrage Rapide (3 étapes)</h4>
+                <ul>
+                    <li>Cliquez sur "LANCER L'APPLICATION" ci-dessus</li>
+                    <li>La carte de Sénégal s'affiche avec tous les contrôles</li>
+                    <li>Lisez le guide utilisateur pour les détails</li>
+                </ul>
+            </div>
+            
+            <!-- Features -->
+            <div style="margin: 30px 0;">
+                <h2 style="color: #1e3c72; margin-bottom: 20px;">✨ Fonctionnalités Principales</h2>
+                <div class="checklist">
+                    <ul style="columns: 2;">
+                        <li>Barre de navigation complète</li>
+                        <li>Panneau des couches dynamique</li>
+                        <li>Contrôle des fonds de carte</li>
+                        <li>Légende interactive</li>
+                        <li>Coordonnées en temps réel</li>
+                        <li>Échelle dynamique</li>
+                        <li>Requêtes spatiales</li>
+                        <li>Requêtes attributaires</li>
+                        <li>Outils de mesure</li>
+                        <li>Téléchargement de données</li>
+                        <li>Interface responsive</li>
+                        <li>5 fonds de carte</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Info -->
+            <div style="background: #e8f4f8; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <h3 style="color: #2a5298; margin-bottom: 10px;">💡 Conseil</h3>
+                <p style="color: #333; margin-bottom: 10px;">
+                    <strong>Première visite ?</strong> Consultez le <a href="GUIDE_UTILISATEUR.md" style="color: #1e3c72; text-decoration: underline;">Guide Utilisateur</a> pour une introduction complète.
+                </p>
+                <p style="color: #333;">
+                    <strong>Besoin d'aide ?</strong> Consultez la section <a href="INDEX.md" style="color: #1e3c72; text-decoration: underline;">Index Documentation</a> pour trouver rapidement ce que vous cherchez.
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Application Sénégal - Système d'Information Géographique</strong></p>
+            <p style="font-size: 0.9em; margin-top: 10px;">
+                Version 2.0 | 
+                <a href="README.md" style="color: #1e3c72; text-decoration: none;">À propos</a> | 
+                <a href="GUIDE_UTILISATEUR.md" style="color: #1e3c72; text-decoration: none;">Aide</a> | 
+                <a href="INDEX.md" style="color: #1e3c72; text-decoration: none;">Documentation</a>
+            </p>
+            <p style="font-size: 0.85em; margin-top: 15px; opacity: 0.7;">
+                Tous les fichiers sont en place et prêts à l'emploi. Enjoy! 🎉
+            </p>
+        </div>
+    </div>
+</body>
+</html>
